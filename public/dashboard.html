@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pest Control Bookings Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      color: #333;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .controls {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls input,
+    .controls select,
+    .controls button {
+      padding: 12px 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .controls input:focus,
+    .controls select:focus {
+      border-color: #667eea;
+    }
+
+    .controls button {
+      background: #667eea;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .controls button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .table-container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    th {
+      padding: 20px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    td {
+      padding: 18px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+      color: #333;
+    }
+
+    tbody tr:hover {
+      background: #f8f9ff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .badge-confirmed {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .price {
+      font-weight: 600;
+      color: #667eea;
+      font-size: 16px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: #666;
+      font-size: 18px;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 60px;
+      color: #999;
+      font-size: 16px;
+    }
+
+    .refresh-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #667eea;
+      color: white;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s;
+    }
+
+    .refresh-btn:hover {
+      transform: scale(1.1) rotate(180deg);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+    }
+
+    @media (max-width: 768px) {
+      .table-container {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 1000px;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .controls input,
+      .controls select,
+      .controls button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🐛 Pest Control Bookings Dashboard</h1>
+      <p class="subtitle">Real-time booking management system</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number" id="totalBookings">0</div>
+        <div class="stat-label">Total Bookings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="todayBookings">0</div>
+        <div class="stat-label">Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="totalRevenue">$0</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="avgBooking">$0</div>
+        <div class="stat-label">Avg Booking</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search by name, email, or phone...">
+      <select id="packageFilter">
+        <option value="">All Packages</option>
+        <option value="SINGLE PEST">Single Pest</option>
+        <option value="BUGOFF">BUGOFF</option>
+        <option value="BUGOFF+">BUGOFF+</option>
+      </select>
+      <select id="statusFilter">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+      </select>
+      <button onclick="exportToCSV()">📥 Export CSV</button>
+      <button onclick="loadBookings()">🔄 Refresh</button>
+    </div>
+
+    <div class="table-container">
+      <div id="loadingMessage" class="loading">Loading bookings...</div>
+      <table id="bookingsTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Contact</th>
+            <th>Package</th>
+            <th>Address</th>
+            <th>Price</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsBody">
+        </tbody>
+      </table>
+      <div id="noDataMessage" class="no-data" style="display: none;">
+        No bookings found. Start getting bookings from your landing page!
+      </div>
+    </div>
+  </div>
+
+  <button class="refresh-btn" onclick="loadBookings()" title="Refresh">↻</button>
+
+  <script>
+    let allBookings = [];
+
+    async function loadBookings() {
+      try {
+        const response = await fetch('https://3001-im0dzhpmpv4irebr6psa4-3b225f1f.manusvm.computer/api/bookings');
+        const data = await response.json();
+        const bookings = data.bookings || [];
+        allBookings = bookings;
+        
+        updateStats(bookings);
+        displayBookings(bookings);
+        
+        document.getElementById('loadingMessage').style.display = 'none';
+        
+        if (bookings.length === 0) {
+          document.getElementById('bookingsTable').style.display = 'none';
+          document.getElementById('noDataMessage').style.display = 'block';
+        } else {
+          document.getElementById('bookingsTable').style.display = 'table';
+          document.getElementById('noDataMessage').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error loading bookings:', error);
+        document.getElementById('loadingMessage').innerHTML = '❌ Error loading bookings. Please refresh.';
+      }
+    }
+
+    function updateStats(bookings) {
+      const total = bookings.length;
+      const today = bookings.filter(b => {
+        const bookingDate = new Date(b.created_at).toDateString();
+        const todayDate = new Date().toDateString();
+        return bookingDate === todayDate;
+      }).length;
+      
+      const totalRevenue = bookings.reduce((sum, b) => sum + (b.total_price || 0), 0);
+      const avgBooking = total > 0 ? totalRevenue / total : 0;
+
+      document.getElementById('totalBookings').textContent = total;
+      document.getElementById('todayBookings').textContent = today;
+      document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+      document.getElementById('avgBooking').textContent = '$' + avgBooking.toFixed(2);
+    }
+
+    function displayBookings(bookings) {
+      const tbody = document.getElementById('bookingsBody');
+      tbody.innerHTML = '';
+
+      bookings.forEach(booking => {
+        const row = document.createElement('tr');
+        const date = new Date(booking.created_at).toLocaleDateString('en-AU', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        row.innerHTML = `
+          <td><strong>${booking.booking_id}</strong></td>
+          <td>${date}</td>
+          <td>
+            <strong>${booking.first_name} ${booking.last_name}</strong>
+          </td>
+          <td>
+            📧 ${booking.email}<br>
+            📞 ${booking.phone}
+          </td>
+          <td>${booking.package_name}</td>
+          <td>
+            ${booking.address}<br>
+            ${booking.suburb}, ${booking.state} ${booking.postcode}
+          </td>
+          <td class="price">$${booking.total_price.toFixed(2)}</td>
+          <td>
+            <span class="badge badge-${booking.status}">
+              ${booking.status}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function filterBookings() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const packageFilter = document.getElementById('packageFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      const filtered = allBookings.filter(booking => {
+        const matchesSearch = 
+          booking.first_name.toLowerCase().includes(searchTerm) ||
+          booking.last_name.toLowerCase().includes(searchTerm) ||
+          booking.email.toLowerCase().includes(searchTerm) ||
+          booking.phone.includes(searchTerm);
+        
+        const matchesPackage = !packageFilter || booking.package_name === packageFilter;
+        const matchesStatus = !statusFilter || booking.status === statusFilter;
+
+        return matchesSearch && matchesPackage && matchesStatus;
+      });
+
+      displayBookings(filtered);
+    }
+
+    function exportToCSV() {
+      const headers = ['Booking ID', 'Date', 'First Name', 'Last Name', 'Email', 'Phone', 'Package', 'Address', 'Suburb', 'State', 'Postcode', 'Price', 'Status'];
+      const rows = allBookings.map(b => [
+        b.booking_id,
+        new Date(b.created_at).toLocaleString('en-AU'),
+        b.first_name,
+        b.last_name,
+        b.email,
+        b.phone,
+        b.package_name,
+        b.address,
+        b.suburb,
+        b.state,
+        b.postcode,
+        b.total_price,
+        b.status
+      ]);
+
+      let csv = headers.join(',') + '\\n';
+      rows.forEach(row => {
+        csv += row.map(field => `"${field}"`).join(',') + '\\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bookings-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', filterBookings);
+    document.getElementById('packageFilter').addEventListener('change', filterBookings);
+    document.getElementById('statusFilter').addEventListener('change', filterBookings);
+
+    // Auto-refresh every 30 seconds
+    setInterval(loadBookings, 30000);
+
+    // Initial load
+    loadBookings();
+  </script>
+</body>
+</html>
+
